@@ -31,7 +31,8 @@
 **盘枢（PanOS，[pansu.cc](https://pansu.cc)）** 是一个清爽无广告、免登录的多网盘公开元数据搜索引擎与开放检索网关，覆盖 **夸克、百度、阿里、UC、迅雷、115、123、天翼、移动、蓝奏、光鸭** 共 11 个网盘平台，提供内层目录树深度预览、实时链接验活与同作品多盘聚合。
 
 本仓库是盘枢官方开源的 **外部接入与工具层**（MIT 协议、零第三方依赖）：
-- **MCP 远程配置 & Stdio 桥接器**（`bin/panos-mcp.mjs`）：原生兼容 Claude Desktop、Cursor、Cherry Studio、Windsurf、Cline、Zed、Antigravity 等 AI 客户端
+- **Agent Skill（一键安装）**（`skills/panos-search/`）：符合开放 `agentskills.io` 规范，一条 `npx skills add` 接入 Claude Code、Cursor、Codex、Antigravity、Windsurf 等 30+ AI 客户端
+- **MCP 远程配置 & Stdio 桥接器**（`bin/panos-mcp.mjs`）：原生兼容 Claude Desktop、Cursor、Cherry Studio、Windsurf、Cline、Zed、Antigravity 等 MCP 客户端
 - **命令行快搜 & Python 示例**（`panos-mcp --search` / `examples/search.py`）：终端一键检索与脚本集成
 - **浏览器伴侣脚本**（`userscript/panos-helper.user.js`）：在豆瓣、Bangumi、猫耳 FM、TMDB 页面直接浮出存活网盘源数量
 
@@ -41,7 +42,8 @@
 
 ```mermaid
 flowchart LR
-  A["HTTP MCP 客户端 (Cursor / Cherry Studio / Windsurf)"] -->|Streamable HTTP| G["盘枢开放网关 (https://pansu.cc/mcp)"]
+  S["Agent Skill (Claude Code / Cursor / Codex / Antigravity)"] -->|npx skills add| G["盘枢开放网关 (https://pansu.cc/mcp)"]
+  A["HTTP MCP 客户端 (Cursor / Cherry Studio / Windsurf)"] -->|Streamable HTTP| G
   B["Stdio 客户端与终端 (Claude Desktop / Cline / CLI)"] -->|Stdio Bridge| G
   C["浏览器伴侣脚本 (豆瓣 / Bangumi / TMDB / 猫耳 FM)"] -->|Public REST API| G
   G --> D["11 大网盘存活元数据索引与内层目录树"]
@@ -53,9 +55,17 @@ flowchart LR
 
 线上 MCP 端点：`https://pansu.cc/mcp`（JSON-RPC 2.0，协议版本 `2025-03-26`）。基础检索、作品档案解析与目录树预览**无需 API Key 即可匿名使用**；如需更高配额、提取实时验活链接或自动转链，可在 [盘枢控制台](https://pansu.cc/console) 签发 `pk_live_...` 密钥。
 
-### 方式一：Streamable HTTP 直连（推荐，零安装）
+### 方式一：Agent Skill 一键安装（Claude Code / Cursor / Codex / Antigravity）
 
-适用于 **Cursor、Cherry Studio、Windsurf、Antigravity** 等原生支持远程 HTTP MCP 的客户端：
+无需手动编辑任何 MCP 配置文件，一行命令安装自包含 `panos-search` 技能包（内置全 5 工具零依赖脚本，匿名即用）：
+
+```bash
+npx skills add atuizz/panos-mcp
+```
+
+安装后即可直接用自然语言让 AI 搜索 11 大网盘、解析豆瓣/TMDB/Bangumi 条目或预览内层目录树；源码见 [skills/panos-search/SKILL.md](./skills/panos-search/SKILL.md)。
+
+### 方式二：Streamable HTTP 直连（Cursor / Cherry Studio / Windsurf）
 
 ```json
 {
@@ -82,7 +92,7 @@ flowchart LR
 }
 ```
 
-### 方式二：Stdio 桥接器（Claude Desktop / Cline / Zed）
+### 方式三：Stdio 桥接器（Claude Desktop / Cline / Zed）
 
 需要本机安装 Node.js >= 18。可直接通过 `npx` 零克隆拉起（首次启动自动拉取仓库，无任何第三方依赖）：
 
@@ -243,10 +253,11 @@ curl -sS -X POST https://pansu.cc/mcp \
 
 ```text
 panos-mcp/
+├── skills/panos-search/           # 自包含 Agent Skill（SKILL.md + 5 工具脚本 + 参考文档）
 ├── bin/panos-mcp.mjs              # 零依赖 MCP Stdio-to-HTTP 桥接器与 CLI
 ├── examples/search.py             # Python 3 标准库检索示例
 ├── userscript/panos-helper.user.js# 豆瓣 / Bangumi / 猫耳 FM / TMDB 伴侣脚本
-├── test/bridge.test.mjs           # Node 内置测试套件（Mock HTTP 端到端验证）
+├── test/                          # Node 内置测试套件（桥接器与 Skill 端到端验证）
 └── assets/                        # 亮暗双模式自适应 SVG Banner
 ```
 

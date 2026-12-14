@@ -20,3 +20,5 @@ jobs:
       - run: npm test
       - run: node ./bin/panos-mcp.mjs --version
       - run: node ./bin/panos-mcp.mjs --help
+      - run: node ./skills/panos-search/scripts/panos.mjs --version
+      - run: node ./skills/panos-search/scripts/panos.mjs --help

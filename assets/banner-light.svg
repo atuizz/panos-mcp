@@ -38,7 +38,7 @@
     <text x="272" y="168" fill="#141413" font-size="52" font-weight="700" letter-spacing="-0.02em">盘枢 PanOS MCP</text>
 
     <!-- Subtitle -->
-    <text x="272" y="212" fill="#52524E" font-size="19.5" font-weight="400">多网盘存活资源搜索引擎 · 开放 MCP 网关、CLI 与浏览器伴侣脚本</text>
+    <text x="272" y="212" fill="#52524E" font-size="19.5" font-weight="400">多网盘存活资源搜索引擎 · 开放 MCP、Agent Skill、CLI 与伴侣脚本</text>
 
     <!-- Endpoint & Capability Strip -->
     <g transform="translate(272 242)">

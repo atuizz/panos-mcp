@@ -31,7 +31,7 @@
 
     <text x="272" y="168" fill="#F5F5F2" font-size="52" font-weight="700" letter-spacing="-0.025em">PanOS MCP</text>
 
-    <text x="272" y="212" fill="#A3A39D" font-size="19.5" font-weight="400">Multi-Cloud-Drive Live Search · Open MCP Gateway, CLI &amp; Userscript</text>
+    <text x="272" y="212" fill="#A3A39D" font-size="19.5" font-weight="400">Multi-Cloud-Drive Live Search · MCP, Agent Skill, CLI &amp; Userscript</text>
 
     <g transform="translate(272 242)">
       <rect x="0" y="0" width="212" height="36" rx="8" fill="#F5F5F2"/>

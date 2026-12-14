@@ -31,6 +31,7 @@
 **PanOS (盘枢, [pansu.cc](https://pansu.cc))** is a clean, ad-free, no-login multi-cloud-drive public metadata search engine and open gateway covering **11 major cloud drives** (Quark, Baidu Netdisk, Aliyun Drive, UC Drive, Xunlei, 115, 123Pan, Tianyi, China Mobile Cloud, Lanzou, and Guangya), featuring real-time link liveness verification, inner directory tree preview, and canonical work aggregation.
 
 This repository hosts the official open-source **developer & browser integration layer** (MIT licensed, zero runtime dependencies):
+- **Agent Skill (One-Command Install)** (`skills/panos-search/`): open `agentskills.io` compliant skill via `npx skills add` for Claude Code, Cursor, Codex, Antigravity, Windsurf, and 30+ coding agents
 - **MCP HTTP Config & Stdio Bridge** (`bin/panos-mcp.mjs`): works with Claude Desktop, Cursor, Cherry Studio, Windsurf, Cline, Zed, and Antigravity
 - **Quick CLI & Python Example** (`panos-mcp --search` / `examples/search.py`): terminal search and stdlib integration
 - **Browser Companion Userscript** (`userscript/panos-helper.user.js`): surfaces verified live cloud-drive counts on Douban, Bangumi, MissEvan, and TMDB pages
@@ -41,7 +42,8 @@ This repository hosts the official open-source **developer & browser integration
 
 ```mermaid
 flowchart LR
-  A["HTTP MCP Clients (Cursor / Cherry Studio / Windsurf)"] -->|Streamable HTTP| G["PanOS Gateway (https://pansu.cc/mcp)"]
+  S["Agent Skill (Claude Code / Cursor / Codex / Antigravity)"] -->|npx skills add| G["PanOS Gateway (https://pansu.cc/mcp)"]
+  A["HTTP MCP Clients (Cursor / Cherry Studio / Windsurf)"] -->|Streamable HTTP| G
   B["Stdio Clients & CLI (Claude Desktop / Cline / npx)"] -->|Stdio Bridge| G
   C["Browser Userscript (Douban / Bangumi / TMDB / MissEvan)"] -->|Public REST API| G
   G --> D["11 Cloud Drives Live Index & Inner Directory Trees"]
@@ -53,9 +55,17 @@ flowchart LR
 
 Live MCP endpoint: `https://pansu.cc/mcp` (JSON-RPC 2.0, `protocolVersion: "2025-03-26"`). Search, entity resolution, and inner directory preview **work anonymously without an API key**. For higher quotas, verified link extraction, or account-to-account relay, issue a `pk_live_...` key at [pansu.cc/console](https://pansu.cc/console).
 
-### Option A: Direct Streamable HTTP (Recommended, Zero Install)
+### Option A: Agent Skill One-Command Install (Claude Code / Cursor / Codex / Antigravity)
 
-For **Cursor, Cherry Studio, Windsurf, Antigravity**, and any client supporting remote HTTP MCP:
+No MCP JSON editing required — install the self-contained `panos-search` skill (bundles a zero-dependency runner for all 5 tools, works anonymously):
+
+```bash
+npx skills add atuizz/panos-mcp
+```
+
+Skill source: [skills/panos-search/SKILL.md](./skills/panos-search/SKILL.md).
+
+### Option B: Direct Streamable HTTP (Cursor / Cherry Studio / Windsurf)
 
 ```json
 {
@@ -82,7 +92,7 @@ With an optional API key:
 }
 ```
 
-### Option B: Stdio Bridge (Claude Desktop / Cline / Zed)
+### Option C: Stdio Bridge (Claude Desktop / Cline / Zed)
 
 Requires Node.js >= 18. Launch directly via `npx` with zero cloning or third-party dependencies:
 
@@ -232,10 +242,11 @@ Works with Tampermonkey and Violentmonkey to surface verified multi-cloud-drive 
 
 ```text
 panos-mcp/
+├── skills/panos-search/           # Self-contained Agent Skill (SKILL.md + 5-tool runner + docs)
 ├── bin/panos-mcp.mjs              # Zero-dependency MCP Stdio-to-HTTP bridge & CLI
 ├── examples/search.py             # Python 3 stdlib search example
 ├── userscript/panos-helper.user.js# Douban / Bangumi / MissEvan / TMDB companion script
-├── test/bridge.test.mjs           # Node built-in test suite (local mock HTTP E2E)
+├── test/                          # Node built-in test suite (bridge + skill E2E)
 └── assets/                        # Adaptive light/dark SVG banners
 ```
 

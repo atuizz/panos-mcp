@@ -24,7 +24,9 @@
     "quark",
     "baidu-netdisk",
     "aliyun-drive",
-    "userscript"
+    "userscript",
+    "agent-skills",
+    "claude-code-skill"
   ],
   "engines": {
     "node": ">=18.0.0"
@@ -34,6 +36,7 @@
   },
   "files": [
     "bin/",
+    "skills/",
     "examples/",
     "userscript/",
     "README.md",

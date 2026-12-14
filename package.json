@@ -1,0 +1,39 @@
+{
+  "name": "panos-mcp",
+  "version": "1.0.0",
+  "description": "Official Model Context Protocol (MCP) stdio bridge, CLI, OpenAPI examples & Tampermonkey companion script for PanOS (盘枢, https://pansu.cc) — multi-cloud-drive live resource search engine.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://pansu.cc",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/atuizz/panos-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/atuizz/panos-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "panos",
+    "pansu",
+    "netdisk",
+    "cloud-drive",
+    "search",
+    "quark",
+    "baidu-netdisk",
+    "aliyun-drive",
+    "userscript"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "panos-mcp": "./bin/panos-mcp.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/panos-mcp.mjs",
+    "test": "node --test ./test/*.test.mjs"
+  }
+}

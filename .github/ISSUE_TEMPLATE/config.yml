@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 盘枢在线搜索门户 (pansu.cc)
+    url: https://pansu.cc
+    about: 直接体验 11 大网盘存活资源检索与目录树预览
+  - name: 开放 API 与 MCP 接入文档
+    url: https://pansu.cc/docs
+    about: 查看 RESTful API、OpenAPI 规范与 MCP 调试工具
+  - name: 版权侵权 24h 下架申诉通道
+    url: https://pansu.cc/legal#dmca
+    about: 权利人专属 24 小时合规下架与院线保护申请入口

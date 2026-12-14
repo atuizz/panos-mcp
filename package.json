@@ -32,6 +32,14 @@
   "bin": {
     "panos-mcp": "./bin/panos-mcp.mjs"
   },
+  "files": [
+    "bin/",
+    "examples/",
+    "userscript/",
+    "README.md",
+    "README_EN.md",
+    "LICENSE"
+  ],
   "scripts": {
     "start": "node ./bin/panos-mcp.mjs",
     "test": "node --test ./test/*.test.mjs"

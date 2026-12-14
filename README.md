@@ -1,35 +1,73 @@
-# 盘枢 PanOS — MCP Server、CLI 与伴侣脚本
+<div align="center">
 
-[English Documentation](./README_EN.md) · [在线搜索官网](https://pansu.cc) · [热门合集](https://pansu.cc/trending) · [开放 API 文档](https://pansu.cc/docs) · [OpenAPI 规范](https://pansu.cc/openapi.json)
+<a href="https://pansu.cc">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" />
+    <img alt="盘枢 PanOS MCP — 多网盘存活资源搜索引擎与开放 MCP 网关" src="./assets/banner-light.svg" width="100%" />
+  </picture>
+</a>
 
-**盘枢（PanOS，[https://pansu.cc](https://pansu.cc)）** 是一个清爽无广告的多网盘公开元数据搜索引擎与开放检索网关，覆盖 **夸克网盘、百度网盘、阿里云盘、UC网盘、迅雷云盘、115网盘、123云盘、天翼云盘、移动云盘、蓝奏云、光鸭云盘** 共 11 个网盘平台，支持内层目录树深度预览、实时链接验活与同作品多盘聚合。
+<br />
 
-本仓库提供盘枢官方的周边开放接入工具（MIT 开源，零外部依赖）：
-- **MCP 协议直连配置**与**零依赖 Stdio 桥接器**（`bin/panos-mcp.mjs`，兼容 Claude Desktop、Cursor、Cherry Studio、Windsurf、Cline 等客户端）
-- **命令行快搜工具**（`panos-mcp --search`）与 **Python 3 零依赖示例**（`examples/search.py`）
-- **浏览器伴侣油猴脚本**（`userscript/panos-helper.user.js`，在豆瓣 / Bangumi / 猫耳 FM / TMDB 页面浮出盘枢存活网盘源数量）
+[![CI](https://github.com/atuizz/panos-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/atuizz/panos-mcp/actions/workflows/ci.yml)
+[![MCP Endpoint](https://img.shields.io/badge/Endpoint-pansu.cc%2Fmcp-141413?style=flat&labelColor=52524E)](https://pansu.cc/docs)
+[![Protocol](https://img.shields.io/badge/MCP-2025--03--26-141413?style=flat&labelColor=52524E)](https://pansu.cc/docs)
+[![Node](https://img.shields.io/badge/Node-%3E%3D18%20%C2%B7%20Zero%20Deps-141413?style=flat&labelColor=52524E)](./package.json)
+[![License](https://img.shields.io/badge/License-MIT-141413?style=flat&labelColor=52524E)](./LICENSE)
+
+<p>
+  <strong>中文</strong> ·
+  <a href="./README_EN.md">English</a> ·
+  <a href="https://pansu.cc">在线搜索</a> ·
+  <a href="https://pansu.cc/trending">热门合集</a> ·
+  <a href="https://pansu.cc/docs">开放文档</a> ·
+  <a href="https://pansu.cc/openapi.json">OpenAPI</a> ·
+  <a href="https://pansu.cc/console">API 控制台</a>
+</p>
+
+</div>
+
+**盘枢（PanOS，[pansu.cc](https://pansu.cc)）** 是一个清爽无广告、免登录的多网盘公开元数据搜索引擎与开放检索网关，覆盖 **夸克、百度、阿里、UC、迅雷、115、123、天翼、移动、蓝奏、光鸭** 共 11 个网盘平台，提供内层目录树深度预览、实时链接验活与同作品多盘聚合。
+
+本仓库是盘枢官方开源的 **外部接入与工具层**（MIT 协议、零第三方依赖）：
+- **MCP 远程配置 & Stdio 桥接器**（`bin/panos-mcp.mjs`）：原生兼容 Claude Desktop、Cursor、Cherry Studio、Windsurf、Cline、Zed、Antigravity 等 AI 客户端
+- **命令行快搜 & Python 示例**（`panos-mcp --search` / `examples/search.py`）：终端一键检索与脚本集成
+- **浏览器伴侣脚本**（`userscript/panos-helper.user.js`）：在豆瓣、Bangumi、猫耳 FM、TMDB 页面直接浮出存活网盘源数量
 
 ---
 
-## 一、支持的工具能力（5 个 MCP Tools）
+## 接入架构
 
-线上原生 JSON-RPC 2.0 MCP 端点：`https://pansu.cc/mcp`（协议版本 `2025-03-26`）。基础检索与目录预览**无需 API Key 即可匿名体验**；如需更高配额、提取真实链接或自动转链，可在 [盘枢控制台](https://pansu.cc/console) 签发 `pk_live_...` 密钥。
-
-| Tool 名称 | 说明 | 权限要求 |
-| :--- | :--- | :--- |
-| `search_resources` | 按关键词或作品外部 ID（`douban_id` / `tmdb_id` / `imdb_id` / `bgm_id` / `entity_id`）检索 11 大网盘存活分享与内层文件，支持按网盘、分类、扩展名、画质过滤 | 匿名可用（带 Key 享更高配额） |
-| `resolve_catalog_entity` | 按标题或外部 ID 解析作品标准档案、外部条目映射与跨媒介同名作品 | 匿名可用 |
-| `inspect_share_tree` | 根据分享编号 `hsid` 预览网盘内层目录树结构与真实度指标 | 匿名可用 |
-| `unlock_share_link` | 根据 `hsid` 提取经实时验活的规范化网盘链接与 4 位提取码 | 需 `share:fetch` API Key |
-| `relay_share_link` | 将百度、夸克或 UC 分享转存至本人绑定网盘并生成专属分享链接（搜转一体闭环） | 需 `relay:write` API Key |
+```mermaid
+flowchart LR
+  A["HTTP MCP 客户端 (Cursor / Cherry Studio / Windsurf)"] -->|Streamable HTTP| G["盘枢开放网关 (https://pansu.cc/mcp)"]
+  B["Stdio 客户端与终端 (Claude Desktop / Cline / CLI)"] -->|Stdio Bridge| G
+  C["浏览器伴侣脚本 (豆瓣 / Bangumi / TMDB / 猫耳 FM)"] -->|Public REST API| G
+  G --> D["11 大网盘存活元数据索引与内层目录树"]
+```
 
 ---
 
-## 二、客户端接入方式
+## 30 秒快速接入
 
-### 方式 A：支持 Streamable HTTP 的客户端（推荐，零安装）
+线上 MCP 端点：`https://pansu.cc/mcp`（JSON-RPC 2.0，协议版本 `2025-03-26`）。基础检索、作品档案解析与目录树预览**无需 API Key 即可匿名使用**；如需更高配额、提取实时验活链接或自动转链，可在 [盘枢控制台](https://pansu.cc/console) 签发 `pk_live_...` 密钥。
 
-适用于 **Cursor、Cherry Studio、Windsurf、Antigravity** 等支持远程 HTTP MCP 的客户端，直接配置：
+### 方式一：Streamable HTTP 直连（推荐，零安装）
+
+适用于 **Cursor、Cherry Studio、Windsurf、Antigravity** 等原生支持远程 HTTP MCP 的客户端：
+
+```json
+{
+  "mcpServers": {
+    "panos": {
+      "url": "https://pansu.cc/mcp"
+    }
+  }
+}
+```
+
+如需携带可选 API Key，增加 `headers` 字段即可：
 
 ```json
 {
@@ -37,32 +75,23 @@
     "panos": {
       "url": "https://pansu.cc/mcp",
       "headers": {
-        "Authorization": "Bearer YOUR_PANOS_API_KEY_OPTIONAL"
+        "Authorization": "Bearer pk_live_your_key_here"
       }
     }
   }
 }
 ```
 
-> 匿名试用可直接省略 `headers` 字段。
+### 方式二：Stdio 桥接器（Claude Desktop / Cline / Zed）
 
-### 方式 B：仅支持 Stdio 的客户端（Claude Desktop / Cline / Zed 等）
-
-使用本仓库提供的零依赖 Node.js 桥接器（需要 Node.js >= 18）：
-
-```bash
-git clone https://github.com/atuizz/panos-mcp.git
-cd panos-mcp
-```
-
-在 Claude Desktop (`claude_desktop_config.json`) 中配置：
+需要本机安装 Node.js >= 18。可直接通过 `npx` 零克隆拉起（首次启动自动拉取仓库，无任何第三方依赖）：
 
 ```json
 {
   "mcpServers": {
     "panos": {
-      "command": "node",
-      "args": ["/path/to/panos-mcp/bin/panos-mcp.mjs"],
+      "command": "npx",
+      "args": ["-y", "github:atuizz/panos-mcp"],
       "env": {
         "PANOS_API_KEY": ""
       }
@@ -71,23 +100,81 @@ cd panos-mcp
 }
 ```
 
----
-
-## 三、命令行与 Python 示例
-
-### 命令行快搜（Node.js >= 18，零依赖）
+<details>
+<summary>本地克隆运行（适合离线环境或二次修改）</summary>
 
 ```bash
-node ./bin/panos-mcp.mjs --search "凡人修仙传" --platform quark,baidu --limit 5
+git clone https://github.com/atuizz/panos-mcp.git
 ```
 
-### Python 3（仅标准库）
+在客户端配置中指向本地脚本路径：
+
+```json
+{
+  "mcpServers": {
+    "panos": {
+      "command": "node",
+      "args": ["/absolute/path/to/panos-mcp/bin/panos-mcp.mjs"],
+      "env": {
+        "PANOS_API_KEY": ""
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>常见客户端配置文件路径速查</summary>
+
+| 客户端 | 配置文件位置 |
+| :--- | :--- |
+| **Claude Desktop (macOS)** | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| **Claude Desktop (Windows)** | `%APPDATA%\Claude\claude_desktop_config.json` |
+| **Cursor** | 项目目录 `.cursor/mcp.json` 或 `~/.cursor/mcp.json` |
+| **Cherry Studio** | 设置 → MCP 服务器 → 添加（选择 Streamable HTTP，填入 `https://pansu.cc/mcp`） |
+
+</details>
+
+---
+
+## MCP 工具能力（5 Tools）
+
+| Tool | 核心能力与常用参数 | 权限要求 |
+| :--- | :--- | :--- |
+| `search_resources` | 按关键词或标准外部 ID（`douban_id` / `tmdb_id` / `imdb_id` / `bgm_id` / `entity_id`）检索 11 大网盘存活分享与内层文件，支持 `platform`、`category`、`ext`、`resolution` 过滤 | 匿名可用（带 Key 享更高配额） |
+| `resolve_catalog_entity` | 按标题或外部 ID 解析作品标准档案、跨平台 ID 映射与跨媒介同名作品 | 匿名可用 |
+| `inspect_share_tree` | 按分享编号 `hsid` 预览网盘内层目录树、文件列表与视频真实度指标，先验真再保存 | 匿名可用 |
+| `unlock_share_link` | 按 `hsid` 获取经实时验活的规范化网盘链接与 4 位提取码 | 需 `share:fetch` Key |
+| `relay_share_link` | 将百度、夸克或 UC 分享转存至本人绑定网盘并生成专属分享链接（搜转一体） | 需 `relay:write` Key |
+
+**接入后可以直接这样向 AI 提问：**
+- “用盘枢搜一下《凡人修仙传》4K 夸克网盘资源，按质量分排序列出前 5 条”
+- “先帮我预览 `hsid` 为 `JyPvX9Z0nn` 的内层文件目录，确认是不是完整版且没有广告文件”
+- “查一下豆瓣条目 `douban_id` 对应的多网盘存活合集，分别统计夸克、百度和 115 的数量”
+
+---
+
+## 命令行、Python 与 cURL
+
+### 命令行快搜（零依赖，Node.js >= 18）
+
+```bash
+# 免克隆直接运行
+npx -y github:atuizz/panos-mcp --search "凡人修仙传" --platform quark,baidu --limit 5
+
+# 本地仓库运行
+node ./bin/panos-mcp.mjs --search "凡人修仙传" --platform quark --limit 5
+```
+
+### Python 3（仅标准库，无 `pip install`）
 
 ```bash
 python3 ./examples/search.py "凡人修仙传"
 ```
 
-### cURL 直接测试 MCP 握手
+### cURL 校验在线 MCP 握手
 
 ```bash
 curl -sS -X POST https://pansu.cc/mcp \
@@ -95,18 +182,80 @@ curl -sS -X POST https://pansu.cc/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
+<details>
+<summary>查看真实检索返回示例（<code>search_resources</code>）</summary>
+
+```json
+{
+  "mode": "share",
+  "engine": "meilisearch",
+  "took_ms": 64,
+  "total": 17,
+  "unfiltered_total": 271,
+  "facets": {
+    "115": 74,
+    "123": 13,
+    "aliyun": 4,
+    "baidu": 14,
+    "quark": 38,
+    "xunlei": 120
+  },
+  "items": [
+    {
+      "hsid": "JyPvX9Z0nn",
+      "platform": "quark",
+      "work_title": "凡人修仙传",
+      "category": "动漫",
+      "resolution": "4K",
+      "verified_spec": "实测真4K",
+      "quality_score": 96,
+      "file_count": 33,
+      "video_count": 29,
+      "tree_status": "full",
+      "status": "active",
+      "sample_files": [
+        "170 4K【后二十分钟为众筹道友青竹峰修士名单】.mp4",
+        "导..演..剪..辑..版（上） 4K.mp4"
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
 ---
 
-## 四、浏览器伴侣脚本（Tampermonkey / Violentmonkey）
+## 浏览器伴侣脚本
 
-访问豆瓣电影/读书、Bangumi、猫耳 FM 广播剧或 TMDB 条目页时，页面右下角自动浮出盘枢已验活的多网盘资源数量，一键跳转至对应作品合集页。
+安装 Tampermonkey 或 Violentmonkey 后，浏览影视、番剧或广播剧条目页时，页面右下角会自动浮出盘枢已验活的多网盘资源计数，点击直达对应作品合集页。
 
-- **在线直装**：[https://pansu.cc/panos-helper.user.js](https://pansu.cc/panos-helper.user.js)
-- **本仓库源码**：[userscript/panos-helper.user.js](./userscript/panos-helper.user.js)
+| 适配站点 | 页面类型 | 安装方式 |
+| :--- | :--- | :--- |
+| 豆瓣（movie / book） | 电影、剧集、图书条目页 | [一键在线安装](https://pansu.cc/panos-helper.user.js) |
+| Bangumi（bgm.tv / bangumi.tv） | 动画、漫画、游戏条目页 | [查看脚本源码](./userscript/panos-helper.user.js) |
+| 猫耳 FM（missevan.com） | 广播剧专题页 | 支持自动识别条目 ID |
+| TMDB（themoviedb.org） | 电影与剧集详情页 | 支持自动匹配外部映射 |
 
 ---
 
-## 五、本地测试
+## 仓库结构与环境变量
+
+```text
+panos-mcp/
+├── bin/panos-mcp.mjs              # 零依赖 MCP Stdio-to-HTTP 桥接器与 CLI
+├── examples/search.py             # Python 3 标准库检索示例
+├── userscript/panos-helper.user.js# 豆瓣 / Bangumi / 猫耳 FM / TMDB 伴侣脚本
+├── test/bridge.test.mjs           # Node 内置测试套件（Mock HTTP 端到端验证）
+└── assets/                        # 亮暗双模式自适应 SVG Banner
+```
+
+| 环境变量 | 默认值 | 说明 |
+| :--- | :--- | :--- |
+| `PANOS_API_KEY` | *(空，匿名模式)* | 可选，从 [pansu.cc/console](https://pansu.cc/console) 签发的 `pk_live_...` 密钥 |
+| `PANOS_MCP_URL` | `https://pansu.cc/mcp` | 可选，覆盖上游 MCP 端点地址 |
+
+本地运行单元测试（支持 Node 18 / 20 / 22）：
 
 ```bash
 npm test
@@ -114,9 +263,9 @@ npm test
 
 ---
 
-## 合规与联系
+## 合规与支持
 
-- 盘枢（[https://pansu.cc](https://pansu.cc)）仅提供中立的公开网盘元数据检索与目录索引服务，不存储、不上传、不分发任何文件本体。
-- 内置院线公映正版保护期屏蔽机制与 24 小时版权侵权下架通道：[https://pansu.cc/legal#dmca](https://pansu.cc/legal#dmca)
-- 问题反馈：[GitHub Issues](https://github.com/atuizz/panos-mcp/issues) · 官方联系：`support@pansu.cc`
-- 开源协议：[MIT License](./LICENSE)
+- **中立索引声明**：盘枢（[pansu.cc](https://pansu.cc)）仅提供公开网盘分享元数据的索引与目录结构预览，不存储、不上传、不分发任何文件本体。
+- **版权保护与下架**：内置院线公映正版保护期屏蔽机制，并提供 24 小时版权侵权下架通道：[https://pansu.cc/legal#dmca](https://pansu.cc/legal#dmca)。
+- **安全与问题反馈**：安全漏洞请按 [SECURITY.md](./SECURITY.md) 私下报告；功能建议与缺陷欢迎提交 [GitHub Issues](https://github.com/atuizz/panos-mcp/issues) 或联系 `support@pansu.cc`。
+- **开源协议**：[MIT License](./LICENSE)。

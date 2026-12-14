@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" fill="none" role="img" aria-label="PanOS MCP — Multi-Cloud-Drive Live Search &amp; Open MCP Gateway">
+  <defs>
+    <pattern id="paper-grid-en-dark" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E1E1C" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="360" rx="20" fill="#111110"/>
+  <rect width="1280" height="360" rx="20" fill="url(#paper-grid-en-dark)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="358.5" rx="19.25" stroke="#282825" stroke-width="1.5"/>
+
+  <g opacity="0.09" transform="translate(1068 180)">
+    <circle cx="0" cy="0" r="146" stroke="#F4F4F0" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="96" stroke="#F4F4F0" stroke-width="1" stroke-dasharray="4 6"/>
+    <line x1="-168" y1="0" x2="168" y2="0" stroke="#F4F4F0" stroke-width="1"/>
+    <line x1="0" y1="-168" x2="0" y2="168" stroke="#F4F4F0" stroke-width="1"/>
+    <path d="M0 -82 L9 -9 L82 0 L9 9 L0 82 L-9 9 L-82 0 L-9 -9 Z" fill="#F4F4F0"/>
+  </g>
+
+  <g transform="translate(88 106.4) scale(2.3)">
+    <circle cx="32" cy="32" r="28" fill="#F4F4F0"/>
+    <circle cx="32" cy="32" r="13.5" fill="#111110"/>
+    <path d="M32 12.5 L33.96 30.04 L51.5 32 L33.96 33.96 L32 51.5 L30.04 33.96 L12.5 32 L30.04 30.04 Z" fill="#F4F4F0"/>
+    <circle cx="32" cy="32" r="2.2" fill="#111110"/>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect x="272" y="82" width="296" height="28" rx="14" fill="#1A1A18" stroke="#2F2F2B" stroke-width="1"/>
+    <circle cx="290" cy="96" r="4" fill="#22C55E"/>
+    <text x="428" y="100.5" text-anchor="middle" fill="#C8C8C2" font-size="12" font-weight="600" letter-spacing="0.05em">MCP 2025-03-26 · LIVE ENDPOINT</text>
+
+    <text x="272" y="168" fill="#F5F5F2" font-size="52" font-weight="700" letter-spacing="-0.025em">PanOS MCP</text>
+
+    <text x="272" y="212" fill="#A3A39D" font-size="19.5" font-weight="400">Multi-Cloud-Drive Live Search · Open MCP Gateway, CLI &amp; Userscript</text>
+
+    <g transform="translate(272 242)">
+      <rect x="0" y="0" width="212" height="36" rx="8" fill="#F5F5F2"/>
+      <text x="106" y="22.5" text-anchor="middle" fill="#111110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13.5" font-weight="600">https://pansu.cc/mcp</text>
+
+      <rect x="224" y="0" width="128" height="36" rx="8" fill="#1A1A18" stroke="#2F2F2B" stroke-width="1"/>
+      <text x="288" y="22.5" text-anchor="middle" fill="#E5E5E0" font-size="13" font-weight="500">11 Cloud Drives</text>
+
+      <rect x="364" y="0" width="114" height="36" rx="8" fill="#1A1A18" stroke="#2F2F2B" stroke-width="1"/>
+      <text x="421" y="22.5" text-anchor="middle" fill="#E5E5E0" font-size="13" font-weight="500">5 MCP Tools</text>
+
+      <rect x="490" y="0" width="104" height="36" rx="8" fill="#1A1A18" stroke="#2F2F2B" stroke-width="1"/>
+      <text x="542" y="22.5" text-anchor="middle" fill="#E5E5E0" font-size="13" font-weight="500">Zero Deps</text>
+    </g>
+  </g>
+</svg>

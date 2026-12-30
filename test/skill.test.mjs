@@ -34,9 +34,11 @@ test('SKILL.md conforms to Agent Skills frontmatter and self-contained structure
   assert.ok(fs.existsSync(SKILL_CLI), 'bundled scripts/panos.mjs must exist');
   assert.ok(fs.existsSync(path.join(SKILL_DIR, 'references', 'mcp-tools.md')), 'references/mcp-tools.md must exist');
   assert.doesNotMatch(raw, /\.\.\/\.\.\//, 'SKILL.md must remain self-contained without parent-traversal paths');
+  assert.match(raw, /save_share_to_cloud/, 'SKILL.md should document personal cloud save tool');
+  assert.match(raw, /回复「转存 1」/, 'SKILL.md should include fixed-format reply contract');
 });
 
-test('skill CLI supports search, resolve, tree, unlock, relay and error validation', async () => {
+test('skill CLI supports all 7 tools (search, resolve, tree, unlock, accounts, save, relay) and validation', async () => {
   const received = [];
   const server = http.createServer((req, res) => {
     let body = '';
@@ -66,9 +68,9 @@ test('skill CLI supports search, resolve, tree, unlock, relay and error validati
   try {
     const cases = [
       {
-        args: ['search', '凡人修仙传', '--platform', 'quark,baidu', '--resolution', '4K', '--limit', '5'],
+        args: ['search', '凡人修仙传', '--platform', 'quark,baidu', '--resolution', '4K', '--sort', 'quality', '--within', '7d', '--limit', '5'],
         tool: 'search_resources',
-        check: (a) => assert.deepEqual(a, { query: '凡人修仙传', platform: 'quark,baidu', resolution: '4K', limit: 5 }),
+        check: (a) => assert.deepEqual(a, { query: '凡人修仙传', platform: 'quark,baidu', resolution: '4K', sort: 'quality', within: '7d', limit: 5 }),
       },
       {
         args: ['search', '--douban-id', '1292052'],
@@ -81,14 +83,24 @@ test('skill CLI supports search, resolve, tree, unlock, relay and error validati
         check: (a) => assert.deepEqual(a, { q: '三体', category: '影视剧集' }),
       },
       {
-        args: ['tree', 'JyPvX9Z0nn'],
+        args: ['tree', 'JyPvX9Z0nn', '--limit', '20'],
         tool: 'inspect_share_tree',
-        check: (a) => assert.deepEqual(a, { hsid: 'JyPvX9Z0nn' }),
+        check: (a) => assert.deepEqual(a, { hsid: 'JyPvX9Z0nn', limit: 20 }),
       },
       {
         args: ['unlock', 'JyPvX9Z0nn'],
         tool: 'unlock_share_link',
         check: (a) => assert.deepEqual(a, { hsid: 'JyPvX9Z0nn' }),
+      },
+      {
+        args: ['accounts'],
+        tool: 'list_cloud_accounts',
+        check: (a) => assert.deepEqual(a, {}),
+      },
+      {
+        args: ['save', 'JyPvX9Z0nn', '--account-id', '9', '--clean-scrape'],
+        tool: 'save_share_to_cloud',
+        check: (a) => assert.deepEqual(a, { hsid: 'JyPvX9Z0nn', account_id: 9, clean_scrape: true }),
       },
       {
         args: ['relay', '--hsid', 'JyPvX9Z0nn', '--period-days', '7', '--cleanup', 'on_expire'],

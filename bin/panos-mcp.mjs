@@ -8,9 +8,9 @@
 
 import readline from 'node:readline';
 
-const VERSION = '1.0.0';
+const VERSION = '2.0.0';
 const DEFAULT_MCP_URL = 'https://pansu.cc/mcp';
-const DEFAULT_TIMEOUT_MS = 20_000;
+const DEFAULT_TIMEOUT_MS = 25_000;
 
 function getEndpoint() {
   return (process.env.PANOS_MCP_URL || DEFAULT_MCP_URL).trim();
@@ -68,7 +68,8 @@ async function runCliSearch(args) {
   const queryParts = [];
   let platform = '';
   let category = '';
-  let limit = 10;
+  let sort = '';
+  let limit = 5;
 
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
@@ -76,20 +77,23 @@ async function runCliSearch(args) {
       platform = args[++i];
     } else if ((a === '-c' || a === '--category') && args[i + 1]) {
       category = args[++i];
+    } else if (a === '--sort' && args[i + 1]) {
+      sort = args[++i];
     } else if ((a === '-n' || a === '--limit') && args[i + 1]) {
-      limit = Math.max(1, Math.min(30, parseInt(args[++i], 10) || 10));
+      limit = Math.max(1, Math.min(30, parseInt(args[++i], 10) || 5));
     } else if (!a.startsWith('-')) {
       queryParts.push(a);
     }
   }
   const query = queryParts.join(' ').trim();
   if (!query) {
-    process.stderr.write('Usage: panos-mcp --search "<keyword>" [--platform quark,baidu] [--category 动漫] [--limit 10]\n');
+    process.stderr.write('Usage: panos-mcp --search "<keyword>" [--platform quark,baidu] [--category 动漫] [--sort quality] [--limit 5]\n');
     process.exit(2);
   }
   const toolArgs = { query, limit };
   if (platform) toolArgs.platform = platform;
   if (category) toolArgs.category = category;
+  if (sort) toolArgs.sort = sort;
 
   const resp = await postRPC({
     jsonrpc: '2.0',

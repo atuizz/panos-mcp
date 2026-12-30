@@ -21,7 +21,8 @@
   <strong>English</strong> ·
   <a href="https://pansu.cc">Live Search</a> ·
   <a href="https://pansu.cc/trending">Trending</a> ·
-  <a href="https://pansu.cc/docs">API &amp; MCP Docs</a> ·
+  <a href="https://pansu.cc/docs?tab=mcp">AI Copy &amp; Docs</a> ·
+  <a href="https://pansu.cc/skill.md">SKILL.md</a> ·
   <a href="https://pansu.cc/openapi.json">OpenAPI</a> ·
   <a href="https://pansu.cc/console">API Console</a>
 </p>
@@ -53,11 +54,11 @@ flowchart LR
 
 ## 30-Second Quick Start
 
-Live MCP endpoint: `https://pansu.cc/mcp` (JSON-RPC 2.0, `protocolVersion: "2025-03-26"`). Search, entity resolution, and inner directory preview **work anonymously without an API key**. For higher quotas, verified link extraction, or account-to-account relay, issue a `pk_live_...` key at [pansu.cc/console](https://pansu.cc/console).
+Live MCP endpoint: `https://pansu.cc/mcp` (JSON-RPC 2.0, `protocolVersion: "2025-03-26"`, with built-in compact/fixed-format `instructions`); hosted skill spec: `https://pansu.cc/skill.md`. Generate your key-embedded one-sentence prompt at [pansu.cc/console?tab=keys](https://pansu.cc/console?tab=keys). Capabilities are governed purely by key permissions (regardless of AI client): Free keys (`search:read`, `cloud:transfer`) unlock 11-drive search + 5-drive personal cloud save (3/day), and Pro+ keys (`share:fetch`, `relay:write`) unlock inline direct links and relay (anonymous read-only search remains available for quick dev testing).
 
-### Option A: Agent Skill One-Command Install (Claude Code / Cursor / Codex / Antigravity)
+### Option A: Agent Skill One-Command Install (WorkBuddy / Claude Code / Cursor / Codex / Antigravity)
 
-No MCP JSON editing required — install the self-contained `panos-search` skill (bundles a zero-dependency runner for all 5 tools, works anonymously):
+No MCP JSON editing required — install the self-contained `panos-search` skill (bundles a zero-dependency runner for all 7 tools, works anonymously):
 
 ```bash
 npx skills add atuizz/panos-mcp
@@ -147,15 +148,17 @@ git clone https://github.com/atuizz/panos-mcp.git
 
 ---
 
-## Available MCP Tools (5 Tools)
+## Available MCP Tools (7 Tools)
 
 | Tool | Capabilities & Key Parameters | Auth |
 | :--- | :--- | :--- |
-| `search_resources` | Search live shares & inner files across 11 drives by keyword or canonical ID (`douban_id`, `tmdb_id`, `imdb_id`, `bgm_id`, `entity_id`) with `platform`, `category`, `ext`, and `resolution` filters | Anonymous (higher quota with API Key) |
+| `search_resources` | Fast compact search (default top 5) across 11 drives by keyword or canonical ID (`douban_id`, `tmdb_id`, `imdb_id`, `bgm_id`, `entity_id`) with `platform`, `category`, `ext`, `resolution`, `sort`, `within` | Anonymous (`share:fetch` inlines `jump_url`) |
 | `resolve_catalog_entity` | Resolve canonical work profiles, external media IDs, and cross-media IP siblings | Anonymous |
-| `inspect_share_tree` | Inspect inner directory trees, file listings, and authenticity metrics by share `hsid` before opening | Anonymous |
-| `unlock_share_link` | Retrieve real-time verified canonical share URL and 4-char passcode by `hsid` | Requires `share:fetch` scope |
-| `relay_share_link` | Transfer a Baidu, Quark, or UC share into the caller's bound cloud account and generate a fresh own-account share link | Requires `relay:write` scope |
+| `inspect_share_tree` | Inspect inner directory trees, file listings, and authenticity metrics by `hsid` (compact default 40 entries) | Anonymous |
+| `unlock_share_link` | Retrieve real-time verified canonical share URL, `jump_url`, and 4-char passcode by `hsid` | Requires `share:fetch` |
+| `list_cloud_accounts` | List the caller's bound personal drives (Quark/Baidu/UC/115/Aliyun), health, default directories, and daily transfer/relay quotas | Requires `cloud:transfer` or `relay:write` |
+| `save_share_to_cloud` | Directly save a share by `hsid` into the caller's own bound netdisk (Quark/Baidu/UC/115/Aliyun) with auto category routing & Pro ad-stripping | Requires `cloud:transfer` or `relay:write` (Free: 3/day) |
+| `relay_share_link` | Transfer a Baidu, Quark, or UC share into the caller's bound cloud account and generate a fresh own-account share link | Requires `relay:write` (Pro+) |
 
 ---
 
@@ -242,7 +245,7 @@ Works with Tampermonkey and Violentmonkey to surface verified multi-cloud-drive 
 
 ```text
 panos-mcp/
-├── skills/panos-search/           # Self-contained Agent Skill (SKILL.md + 5-tool runner + docs)
+├── skills/panos-search/           # Self-contained Agent Skill (SKILL.md + 7-tool runner + docs)
 ├── bin/panos-mcp.mjs              # Zero-dependency MCP Stdio-to-HTTP bridge & CLI
 ├── examples/search.py             # Python 3 stdlib search example
 ├── userscript/panos-helper.user.js# Douban / Bangumi / MissEvan / TMDB companion script

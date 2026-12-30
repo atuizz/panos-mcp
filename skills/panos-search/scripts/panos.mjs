@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Self-contained zero-dependency CLI for the panos-search Agent Skill.
- * Calls all 5 live MCP tools on https://pansu.cc/mcp (JSON-RPC 2.0).
+ * Calls all 7 live MCP tools on https://pansu.cc/mcp (JSON-RPC 2.0).
  * Requires Node.js >= 18. No external packages needed.
  */
 
-const VERSION = '1.0.0';
+const VERSION = '2.0.0';
 const DEFAULT_MCP_URL = 'https://pansu.cc/mcp';
-const DEFAULT_TIMEOUT_MS = 20_000;
+const DEFAULT_TIMEOUT_MS = 25_000;
 
 function getEndpoint() {
   return (process.env.PANOS_MCP_URL || DEFAULT_MCP_URL).trim();
@@ -81,18 +81,22 @@ async function callTool(name, args, { raw = false } = {}) {
 function parseFlags(argv) {
   const positional = [];
   const flags = {};
+  const boolFlags = new Set(['raw', 'full', 'clean-scrape', 'no-clean-scrape', 'use-credits', 'share-private', 'reuse']);
   for (let i = 0; i < argv.length; i++) {
     const tok = argv[i];
-    if (tok === '--raw') {
-      flags.raw = true;
-    } else if (tok.startsWith('--')) {
+    if (tok.startsWith('--')) {
       const eq = tok.indexOf('=');
       if (eq !== -1) {
         flags[tok.slice(2, eq)] = tok.slice(eq + 1);
-      } else if (i + 1 < argv.length && !argv[i + 1].startsWith('--')) {
-        flags[tok.slice(2)] = argv[++i];
       } else {
-        flags[tok.slice(2)] = true;
+        const key = tok.slice(2);
+        if (boolFlags.has(key)) {
+          flags[key] = true;
+        } else if (i + 1 < argv.length && !argv[i + 1].startsWith('--')) {
+          flags[key] = argv[++i];
+        } else {
+          flags[key] = true;
+        }
       }
     } else if (tok === '-p' && argv[i + 1]) {
       flags.platform = argv[++i];
@@ -102,6 +106,8 @@ function parseFlags(argv) {
       flags.limit = argv[++i];
     } else if (tok === '-r' && argv[i + 1]) {
       flags.resolution = argv[++i];
+    } else if (tok === '-s' && argv[i + 1]) {
+      flags.sort = argv[++i];
     } else {
       positional.push(tok);
     }
@@ -117,15 +123,20 @@ function printHelp() {
       'Usage:',
       '  node panos.mjs search [query] [--platform quark,baidu] [--category 动漫]',
       '                 [--resolution 4K|1080P|720P] [--ext flac,epub]',
-      '                 [--scope all|share|file|work] [--limit 10]',
+      '                 [--sort relevance|quality|time|size] [--within 24h|7d|30d|365d]',
+      '                 [--scope share|all|file|work] [--limit 5] [--full] [--raw]',
       '                 [--douban-id ID] [--tmdb-id movie:ID] [--imdb-id ttID]',
-      '                 [--bgm-id ID] [--entity-id KEY] [--raw]',
+      '                 [--bgm-id ID] [--entity-id KEY]',
       '  node panos.mjs resolve [--q title] [--douban-id ID] [--tmdb-id ID]',
       '                 [--imdb-id ID] [--bgm-id ID] [--entity-id KEY] [--category CAT]',
-      '  node panos.mjs tree <hsid> [--raw]',
-      '  node panos.mjs unlock <hsid> [--raw]                 (requires PANOS_API_KEY)',
-      '  node panos.mjs relay (--hsid ID | --url URL) [--pwd CODE]',
+      '  node panos.mjs tree <hsid> [--limit 40] [--full] [--raw]',
+      '  node panos.mjs unlock <hsid> [--raw]                 (requires share:fetch)',
+      '  node panos.mjs accounts [--raw]                      (requires cloud:transfer or relay:write)',
+      '  node panos.mjs save <hsid> [--account-id ID] [--dir-id ID] [--dir-name NAME]',
+      '                 [--clean-scrape|--no-clean-scrape] [--use-credits] [--raw]',
+      '  node panos.mjs relay (--hsid ID | --url URL) [--pwd CODE] [--account-id ID]',
       '                 [--period-days 0|1|7|30] [--cleanup none|on_expire|after_hours]',
+      '                 [--cleanup-hours N] [--share-private] [--reuse] [--raw]',
       '',
       'Environment:',
       '  PANOS_API_KEY   Optional Bearer key from https://pansu.cc/console',
@@ -163,12 +174,15 @@ async function main() {
     assignIfPresent(args, 'category', flags.category);
     assignIfPresent(args, 'resolution', flags.resolution);
     assignIfPresent(args, 'ext', flags.ext);
+    assignIfPresent(args, 'sort', flags.sort);
+    assignIfPresent(args, 'within', flags.within);
     assignIfPresent(args, 'scope', flags.scope);
     assignIfPresent(args, 'douban_id', flags['douban-id'] || flags.douban_id);
     assignIfPresent(args, 'tmdb_id', flags['tmdb-id'] || flags.tmdb_id);
     assignIfPresent(args, 'imdb_id', flags['imdb-id'] || flags.imdb_id);
     assignIfPresent(args, 'bgm_id', flags['bgm-id'] || flags.bgm_id);
     assignIfPresent(args, 'entity_id', flags['entity-id'] || flags.entity_id);
+    if (flags.full) args.compact = false;
     if (flags.limit !== undefined) {
       const n = parseInt(String(flags.limit), 10);
       if (Number.isFinite(n)) args.limit = Math.max(1, Math.min(30, n));
@@ -205,7 +219,13 @@ async function main() {
       process.stderr.write('Error: missing <hsid>. Usage: node panos.mjs tree <hsid>\n');
       process.exit(2);
     }
-    await callTool('inspect_share_tree', { hsid }, { raw });
+    const args = { hsid };
+    if (flags.limit !== undefined) {
+      const n = parseInt(String(flags.limit), 10);
+      if (Number.isFinite(n)) args.limit = Math.max(1, Math.min(200, n));
+    }
+    if (flags.full) args.compact = false;
+    await callTool('inspect_share_tree', args, { raw });
     return;
   }
 
@@ -219,12 +239,47 @@ async function main() {
     return;
   }
 
+  if (cmd === 'accounts' || cmd === 'cloud-accounts') {
+    await callTool('list_cloud_accounts', {}, { raw });
+    return;
+  }
+
+  if (cmd === 'save' || cmd === 'transfer') {
+    const hsid = (flags.hsid || positional[0] || '').trim();
+    if (!hsid) {
+      process.stderr.write('Error: missing <hsid>. Usage: node panos.mjs save <hsid>\n');
+      process.exit(2);
+    }
+    const args = { hsid };
+    const accVal = flags['account-id'] ?? flags.account_id;
+    if (accVal !== undefined) {
+      const id = parseInt(String(accVal), 10);
+      if (!Number.isFinite(id) || id <= 0) {
+        process.stderr.write('Error: --account-id must be a positive integer.\n');
+        process.exit(2);
+      }
+      args.account_id = id;
+    }
+    assignIfPresent(args, 'target_dir_id', flags['dir-id'] || flags.target_dir_id);
+    assignIfPresent(args, 'target_dir_name', flags['dir-name'] || flags.target_dir_name);
+    if (flags['clean-scrape']) args.clean_scrape = true;
+    if (flags['no-clean-scrape']) args.clean_scrape = false;
+    if (flags['use-credits']) args.use_credits = true;
+    await callTool('save_share_to_cloud', args, { raw });
+    return;
+  }
+
   if (cmd === 'relay') {
     const args = {};
     assignIfPresent(args, 'hsid', flags.hsid);
     assignIfPresent(args, 'url', flags.url || positional[0]);
     assignIfPresent(args, 'pwd', flags.pwd);
     assignIfPresent(args, 'auto_cleanup_policy', flags.cleanup || flags.auto_cleanup_policy);
+    const accVal = flags['account-id'] ?? flags.account_id;
+    if (accVal !== undefined) {
+      const id = parseInt(String(accVal), 10);
+      if (Number.isFinite(id) && id > 0) args.account_id = id;
+    }
     if (flags['period-days'] !== undefined || flags.period_days !== undefined) {
       const days = parseInt(String(flags['period-days'] ?? flags.period_days), 10);
       if ([0, 1, 7, 30].includes(days)) {
@@ -234,6 +289,13 @@ async function main() {
         process.exit(2);
       }
     }
+    const hrsVal = flags['cleanup-hours'] ?? flags.auto_cleanup_hours;
+    if (hrsVal !== undefined) {
+      const hrs = parseInt(String(hrsVal), 10);
+      if (Number.isFinite(hrs) && hrs >= 1 && hrs <= 720) args.auto_cleanup_hours = hrs;
+    }
+    if (flags['share-private']) args.share_private = true;
+    if (flags.reuse) args.reuse = true;
     if (!args.hsid && !args.url) {
       process.stderr.write('Error: provide --hsid <hsid> or --url <share-url>.\n');
       process.exit(2);

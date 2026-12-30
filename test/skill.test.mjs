@@ -34,11 +34,12 @@ test('SKILL.md conforms to Agent Skills frontmatter and self-contained structure
   assert.ok(fs.existsSync(SKILL_CLI), 'bundled scripts/panos.mjs must exist');
   assert.ok(fs.existsSync(path.join(SKILL_DIR, 'references', 'mcp-tools.md')), 'references/mcp-tools.md must exist');
   assert.doesNotMatch(raw, /\.\.\/\.\.\//, 'SKILL.md must remain self-contained without parent-traversal paths');
+  assert.match(raw, /quick_save_to_cloud/, 'SKILL.md should document 1-RTT quick save tool');
   assert.match(raw, /save_share_to_cloud/, 'SKILL.md should document personal cloud save tool');
   assert.match(raw, /回复「转存 1」/, 'SKILL.md should include fixed-format reply contract');
 });
 
-test('skill CLI supports all 7 tools (search, resolve, tree, unlock, accounts, save, relay) and validation', async () => {
+test('skill CLI supports all 8 tools (search, quick-save, resolve, tree, unlock, accounts, save, relay) and validation', async () => {
   const received = [];
   const server = http.createServer((req, res) => {
     let body = '';
@@ -96,6 +97,11 @@ test('skill CLI supports all 7 tools (search, resolve, tree, unlock, accounts, s
         args: ['accounts'],
         tool: 'list_cloud_accounts',
         check: (a) => assert.deepEqual(a, {}),
+      },
+      {
+        args: ['quick-save', '复联5', '--platform', 'quark', '--resolution', '1080P'],
+        tool: 'quick_save_to_cloud',
+        check: (a) => assert.deepEqual(a, { query: '复联5', platform: 'quark', resolution: '1080P' }),
       },
       {
         args: ['save', 'JyPvX9Z0nn', '--account-id', '9', '--clean-scrape'],

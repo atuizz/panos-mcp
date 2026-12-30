@@ -72,7 +72,7 @@ flowchart LR
 
 ### 方式二：Agent Skill 一键安装（Claude Code / Cursor / Codex / Antigravity）
 
-无需手动编辑任何 MCP 配置文件，一行命令安装自包含 `panos-search` 技能包（内置全 7 工具零依赖脚本，匿名即用）：
+无需手动编辑任何 MCP 配置文件，一行命令安装自包含 `panos-search` 技能包（内置全 8 工具零依赖脚本，匿名即用）：
 
 ```bash
 npx skills add atuizz/panos-mcp
@@ -173,6 +173,7 @@ git clone https://github.com/atuizz/panos-mcp.git
 | `inspect_share_tree` | 按分享编号 `hsid` 预览网盘内层目录树与视频真实度指标（默认紧凑前 40 项，可调 `limit`） | 匿名可用 |
 | `unlock_share_link` | 按 `hsid` 获取经实时验活的规范化网盘链接、免填直达链 `jump_url` 与 4 位提取码 | 需 `share:fetch` Key |
 | `list_cloud_accounts` | 查询本人已绑定的 5 大网盘（夸克/百度/UC/115/阿里）健康态、默认目录、剩余空间与今日转存/转链配额 | 需 `cloud:transfer` 或 `relay:write` |
+| `quick_save_to_cloud` | 1-RTT 搜转合一快路径：一句话搜片并直存本人网盘；仅在高置信度单一命中时自动落盘，多版本歧义退回前 5 条候选确认 | 需 `search:read` + `cloud:transfer` / `relay:write` |
 | `save_share_to_cloud` | 按 `hsid` 直接转存到本人网盘（夸克/百度/UC/115/阿里），不对外建链，支持自动分类目录与 Pro 去广告命名 | 需 `cloud:transfer` 或 `relay:write`（免费版每天 3 次） |
 | `relay_share_link` | 将百度、夸克或 UC 分享转存至本人绑定网盘并生成专属分享链接（搜转一体） | 需 `relay:write` Key（Pro+） |
 
@@ -271,7 +272,7 @@ curl -sS -X POST https://pansu.cc/mcp \
 
 ```text
 panos-mcp/
-├── skills/panos-search/           # 自包含 Agent Skill（SKILL.md + 7 工具脚本 + 参考文档）
+├── skills/panos-search/           # 自包含 Agent Skill（SKILL.md + 8 工具脚本 + 参考文档）
 ├── bin/panos-mcp.mjs              # 零依赖 MCP Stdio-to-HTTP 桥接器与 CLI
 ├── examples/search.py             # Python 3 标准库检索示例
 ├── userscript/panos-helper.user.js# 豆瓣 / Bangumi / 猫耳 FM / TMDB 伴侣脚本

@@ -8,9 +8,9 @@
 
 import readline from 'node:readline';
 
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const DEFAULT_MCP_URL = 'https://pansu.cc/mcp';
-const DEFAULT_TIMEOUT_MS = 25_000;
+const DEFAULT_TIMEOUT_MS = 60_000;
 
 function getEndpoint() {
   return (process.env.PANOS_MCP_URL || DEFAULT_MCP_URL).trim();

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Self-contained zero-dependency CLI for the panos-search Agent Skill.
- * Calls all 7 live MCP tools on https://pansu.cc/mcp (JSON-RPC 2.0).
+ * Calls all 8 live MCP tools on https://pansu.cc/mcp (JSON-RPC 2.0).
  * Requires Node.js >= 18. No external packages needed.
  */
 
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const DEFAULT_MCP_URL = 'https://pansu.cc/mcp';
-const DEFAULT_TIMEOUT_MS = 25_000;
+const DEFAULT_TIMEOUT_MS = 60_000;
 
 function getEndpoint() {
   return (process.env.PANOS_MCP_URL || DEFAULT_MCP_URL).trim();
@@ -132,6 +132,10 @@ function printHelp() {
       '  node panos.mjs tree <hsid> [--limit 40] [--full] [--raw]',
       '  node panos.mjs unlock <hsid> [--raw]                 (requires share:fetch)',
       '  node panos.mjs accounts [--raw]                      (requires cloud:transfer or relay:write)',
+      '  node panos.mjs quick-save [query] [--platform quark] [--resolution 4K]',
+      '                 [--category CAT] [--ext EXT] [--douban-id ID] [--tmdb-id ID]',
+      '                 [--account-id ID] [--dir-id ID] [--dir-name NAME]',
+      '                 [--clean-scrape|--no-clean-scrape] [--use-credits] [--raw]',
       '  node panos.mjs save <hsid> [--account-id ID] [--dir-id ID] [--dir-name NAME]',
       '                 [--clean-scrape|--no-clean-scrape] [--use-credits] [--raw]',
       '  node panos.mjs relay (--hsid ID | --url URL) [--pwd CODE] [--account-id ID]',
@@ -241,6 +245,41 @@ async function main() {
 
   if (cmd === 'accounts' || cmd === 'cloud-accounts') {
     await callTool('list_cloud_accounts', {}, { raw });
+    return;
+  }
+
+  if (cmd === 'quick-save' || cmd === 'quicksave') {
+    const args = {};
+    const query = [flags.query, ...positional].filter((s) => typeof s === 'string' && s.trim()).join(' ').trim();
+    if (query) args.query = query;
+    assignIfPresent(args, 'platform', flags.platform);
+    assignIfPresent(args, 'category', flags.category);
+    assignIfPresent(args, 'resolution', flags.resolution);
+    assignIfPresent(args, 'ext', flags.ext);
+    assignIfPresent(args, 'douban_id', flags['douban-id'] || flags.douban_id);
+    assignIfPresent(args, 'tmdb_id', flags['tmdb-id'] || flags.tmdb_id);
+    assignIfPresent(args, 'imdb_id', flags['imdb-id'] || flags.imdb_id);
+    assignIfPresent(args, 'bgm_id', flags['bgm-id'] || flags.bgm_id);
+    assignIfPresent(args, 'entity_id', flags['entity-id'] || flags.entity_id);
+    const accVal = flags['account-id'] ?? flags.account_id;
+    if (accVal !== undefined) {
+      const id = parseInt(String(accVal), 10);
+      if (!Number.isFinite(id) || id <= 0) {
+        process.stderr.write('Error: --account-id must be a positive integer.\n');
+        process.exit(2);
+      }
+      args.account_id = id;
+    }
+    assignIfPresent(args, 'target_dir_id', flags['dir-id'] || flags.target_dir_id);
+    assignIfPresent(args, 'target_dir_name', flags['dir-name'] || flags.target_dir_name);
+    if (flags['clean-scrape']) args.clean_scrape = true;
+    if (flags['no-clean-scrape']) args.clean_scrape = false;
+    if (flags['use-credits']) args.use_credits = true;
+    if (!args.query && !args.douban_id && !args.tmdb_id && !args.imdb_id && !args.bgm_id && !args.entity_id) {
+      process.stderr.write('Error: provide a search query or at least one canonical ID for quick-save.\n');
+      process.exit(2);
+    }
+    await callTool('quick_save_to_cloud', args, { raw });
     return;
   }
 

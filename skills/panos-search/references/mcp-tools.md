@@ -1,7 +1,7 @@
-# PanOS MCP Tools Reference (v2.0 · 7 Tools)
+# PanOS MCP Tools Reference (v2.1 · 8 Tools)
 
 Live JSON-RPC 2.0 endpoint: `https://pansu.cc/mcp` (`protocolVersion: "2025-03-26"`, handshake returns fixed-format `instructions`).
-Live hosted skill spec: `https://pansu.cc/skill.md`  |  OpenAPI 3.1: `https://pansu.cc/openapi.json`
+Live hosted skill spec: `https://pansu.cc/skill.md`  |  Official Python CLI: `https://pansu.cc/skill/panos.py`  |  OpenAPI 3.1: `https://pansu.cc/openapi.json`
 Optional authentication header: `Authorization: Bearer <PANOS_API_KEY>` (keys issued at `https://pansu.cc/console`).
 
 ## Supported Platforms (`platform`)
@@ -26,7 +26,7 @@ Pass one or more comma-separated codes:
 
 `影视剧集`, `电影`, `动漫`, `短剧`, `综艺`, `广播剧`, `音乐音频`, `学习资料`, `软件工具`, `图书文档`
 
-## Tool Parameter Matrix (7 Tools)
+## Tool Parameter Matrix (8 Tools)
 
 ### 1. `search_resources` (Anonymous / `search:read`)
 | Parameter | Type | Notes |
@@ -59,7 +59,12 @@ Parameters: `hsid` (required) — returns real-time verified canonical share URL
 ### 5. `list_cloud_accounts` (Requires `cloud:transfer` or `relay:write`)
 Parameters: `{}` — returns masked list of all bound personal drives (Quark/Baidu/UC/115/Aliyun), `auth_healthy`, `default_dir_name`, `supports_transfer`, `supports_relay`, `transfer_used_today`, `transfer_daily_limit`, and `console_url`.
 
-### 6. `save_share_to_cloud` (Requires `cloud:transfer` or `relay:write`)
+### 6. `quick_save_to_cloud` (Requires `search:read` + `cloud:transfer` or `relay:write`)
+1-RTT search-and-save fast path for requests like "找复联5存我夸克里". Searches target (or bound online) netdisk, auto-saves immediately ONLY on a single high-confidence unambiguous hit (`status: "saved"` with pre-formatted 2-line `receipt` and inline `jump_url` when `share:fetch` is present), and degrades cleanly to `status: "needs_confirmation"` with top-5 compact candidates when multiple distinct works/versions match (0 transfer quota spent).
+
+Parameters: `query` (or `douban_id`/`tmdb_id`/`imdb_id`/`bgm_id`/`entity_id`), optional `platform`, `resolution`, `category`, `ext`, `account_id`, `target_dir_id`, `target_dir_name`, `clean_scrape`, `use_credits`.
+
+### 7. `save_share_to_cloud` (Requires `cloud:transfer` or `relay:write`)
 Directly saves a resource by `hsid` into the caller's own bound netdisk (Quark/Baidu/UC/115/Aliyun). Free tier supports 3 saves/day.
 
 | Parameter | Type | Notes |
@@ -71,7 +76,7 @@ Directly saves a resource by `hsid` into the caller's own bound netdisk (Quark/B
 | `clean_scrape` | `boolean` | Optional ad-stripping & scrape-grade rename toggle (Pro+ default `true`) |
 | `use_credits` | `boolean` | Optional for Free users when daily free quota is exhausted |
 
-### 7. `relay_share_link` (Requires `relay:write`)
+### 8. `relay_share_link` (Requires `relay:write`)
 Parameters: `hsid` or `url`, optional `pwd` (4-char passcode), `account_id`, `period_days` (`0`, `1`, `7`, `30`), `share_private`, `reuse`, `auto_cleanup_policy` (`none`, `on_expire`, `after_hours`), `auto_cleanup_hours` (`1`–`720`).
 
 ## Interpreting Key Compact Response Fields
@@ -84,5 +89,6 @@ Parameters: `hsid` or `url`, optional `pwd` (4-char passcode), `account_id`, `pe
 - `quality_score`: Composite quality score (0–100).
 - `verified_spec`: Physically verified video spec (e.g. `实测真4K`).
 - `archive_warning`: `true` indicates encrypted or suspicious archive packaging — always warn the user.
-- `ad_stripped_count`: Number of promotional/ad files stripped during cleanliness inspection.
-- `remaining_today` / `daily_limit`: Remaining personal cloud transfers today returned by `save_share_to_cloud`.
+- `ad_stripped_count`: Number of promotional/ad files or folders stripped during cleanliness inspection.
+- `receipt`: Pre-formatted 2-line transfer receipt string returned by `save_share_to_cloud` and `quick_save_to_cloud`.
+- `remaining_today` / `daily_limit`: Remaining personal cloud transfers today returned by `save_share_to_cloud` and `quick_save_to_cloud`.

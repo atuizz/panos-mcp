@@ -58,7 +58,7 @@ Live MCP endpoint: `https://pansu.cc/mcp` (JSON-RPC 2.0, `protocolVersion: "2025
 
 ### Option A: Agent Skill One-Command Install (WorkBuddy / Claude Code / Cursor / Codex / Antigravity)
 
-No MCP JSON editing required — install the self-contained `panos-search` skill (bundles a zero-dependency runner for all 7 tools, works anonymously):
+No MCP JSON editing required — install the self-contained `panos-search` skill (bundles a zero-dependency runner for all 8 tools, works anonymously):
 
 ```bash
 npx skills add atuizz/panos-mcp
@@ -157,6 +157,7 @@ git clone https://github.com/atuizz/panos-mcp.git
 | `inspect_share_tree` | Inspect inner directory trees, file listings, and authenticity metrics by `hsid` (compact default 40 entries) | Anonymous |
 | `unlock_share_link` | Retrieve real-time verified canonical share URL, `jump_url`, and 4-char passcode by `hsid` | Requires `share:fetch` |
 | `list_cloud_accounts` | List the caller's bound personal drives (Quark/Baidu/UC/115/Aliyun), health, default directories, and daily transfer/relay quotas | Requires `cloud:transfer` or `relay:write` |
+| `quick_save_to_cloud` | 1-RTT search-and-save fast path: auto-saves only on a single unambiguous high-confidence hit; degrades to top-5 candidates on ambiguity (0 quota spent) | Requires `search:read` + `cloud:transfer` / `relay:write` |
 | `save_share_to_cloud` | Directly save a share by `hsid` into the caller's own bound netdisk (Quark/Baidu/UC/115/Aliyun) with auto category routing & Pro ad-stripping | Requires `cloud:transfer` or `relay:write` (Free: 3/day) |
 | `relay_share_link` | Transfer a Baidu, Quark, or UC share into the caller's bound cloud account and generate a fresh own-account share link | Requires `relay:write` (Pro+) |
 
